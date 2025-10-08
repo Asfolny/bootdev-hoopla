@@ -18,6 +18,10 @@ def main() -> None:
     idf_parser = subparsers.add_parser("idf", help="Calculate the IDF value for term")
     idf_parser.add_argument("term", help="The term to look for")
 
+    tfidf_parser = subparsers.add_parser("tfidf", help="Find TF-IDF value for document and term")
+    tfidf_parser.add_argument("doc_id", help="Document ID, must be integer")
+    tfidf_parser.add_argument("term", help="The term to look for")
+
     search_parser = subparsers.add_parser("search", help="Search movies using BM25")
     search_parser.add_argument("query", type=str, help="Search query")
 
@@ -45,6 +49,12 @@ def main() -> None:
             idf = index.get_idf(args.term)
             print(f"Inverse document frequency of '{args.term}': {idf:.2f}")
 
+        case "tfidf":
+            index.load()
+            idf = index.get_idf(args.term)
+            tf = index.get_tf(int(args.doc_id), args.term)
+            tf_idf = tf * idf
+            print(f"TF-IDF score of '{args.term}' in document '{args.doc_id}': {tf_idf:.2f}")
         case _:
             parser.print_help()
 
