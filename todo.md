@@ -1,0 +1,3 @@
+- [ ] Create a type for Movie
+- [ ] Create a type for dictionary item (must have title and description, but other attributes are irrelevant, movie is a subset of item)
+- [ ] Replace all uses of str with the above dict item
