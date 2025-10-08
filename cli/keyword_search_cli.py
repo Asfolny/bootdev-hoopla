@@ -3,6 +3,7 @@ import argparse
 import json
 from pathlib import Path
 from string import punctuation
+from nltk.stem import PorterStemmer
 
 def main() -> None:
     parser = argparse.ArgumentParser(description="Keyword Search CLI")
@@ -37,8 +38,8 @@ def keyword_search(data: dict[str, str], query: str):
 
 def keyword_search_compare(query: str, name: str) -> bool:
     punctrans = str.maketrans('', '', punctuation)
-    query_tokens = filter_stopwords(query.lower().translate(punctrans).split())
-    name_tokens = filter_stopwords(name.lower().translate(punctrans).split())
+    query_tokens = words_stem(filter_stopwords(query.lower().translate(punctrans).split()))
+    name_tokens = words_stem(filter_stopwords(name.lower().translate(punctrans).split()))
     
     for i in range(min(len(query_tokens), len(name_tokens))):
         if query_tokens[i] in name_tokens[i]:
@@ -50,6 +51,11 @@ def filter_stopwords(to_be_stripped: list[str]) -> list[str]:
     with open(stopwords_path) as stopwords_file:
         stopwords = stopwords_file.read().splitlines()
     return [word for word in to_be_stripped if word not in stopwords]
+
+def words_stem(words: list[str]) -> list[str]:
+    stemmer = PorterStemmer()
+    return [stemmer.stem(word) for word in words]
+
 
 if __name__ == "__main__":
     main()
