@@ -17,10 +17,11 @@ def main() -> None:
 
     match args.command:
         case "search":
-            data = load_data()
-            matches = keyword_search(data, args.query)
-            for i in range(len(matches)):
-                print(f"{i+1}. {matches[i]['title']}")
+            index = InvertedIndex()
+            index.load()
+            matches = keyword_search(index, args.query)
+            for doc_id in matches:
+                print(f"{doc_id}. {index.docmap[doc_id]['title']}")
         case "build":
             index = InvertedIndex()
             index.build(load_data()['movies'])
@@ -28,18 +29,20 @@ def main() -> None:
         case _:
             parser.print_help()
 
-def load_data() -> dict[str, str]:
-    data_path = Path(__file__).parent.parent / 'data/movies.json'
-    with open(data_path) as data_file:
-        data = json.load(data_file)
-    return data
+def keyword_search(index: InvertedIndex, query: str):
+    res = []
 
-def keyword_search(data: dict[str, str], query: str):
-    finds = [
-        movie for movie in data['movies'] 
-        if keyword_search_compare(query, movie['title'])
-    ]
-    return finds[:5]
+    for token in tokenize(query):
+        docs = index.get_documents(token)
+
+        if len(docs) >= 5:
+            return docs[:5]
+        res = res + docs
+
+        if len(res) >= 5:
+            return res[:5]
+
+    return res[:5]
 
 def keyword_search_compare(query: str, name: str) -> bool:
     query_tokens = tokenize(query)
