@@ -15,6 +15,9 @@ def main() -> None:
     tf_parser.add_argument("doc_id", help="Document ID, must be integer")
     tf_parser.add_argument("term", help="The term to look for")
 
+    idf_parser = subparsers.add_parser("idf", help="Calculate the IDF value for term")
+    idf_parser.add_argument("term", help="The term to look for")
+
     search_parser = subparsers.add_parser("search", help="Search movies using BM25")
     search_parser.add_argument("query", type=str, help="Search query")
 
@@ -36,6 +39,12 @@ def main() -> None:
             index.load()
             tf = index.get_tf(int(args.doc_id), args.term)
             print(f"{args.term} in {args.doc_id} was found {tf} time(s)")
+
+        case "idf":
+            index.load()
+            idf = index.get_idf(args.term)
+            print(f"Inverse document frequency of '{args.term}': {idf:.2f}")
+
         case _:
             parser.print_help()
 

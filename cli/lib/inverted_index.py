@@ -22,8 +22,15 @@ class InvertedIndex():
         docs.sort()
         return docs
 
-    def get_tf(self, doc_id: int, term: str) -> int:
-        return self.term_frequencies.get(doc_id, Counter())[term]
+    def get_tf(self, doc_id: str, term: str) -> int:
+        token = tokenize(term)[0]
+        return self.term_frequencies[doc_id][token]
+
+    def get_idf(self, term: str) -> float:
+        token = tokenize(term)[0]
+        doc_count = len(self.docmap)
+        term_doc_count = len(set(self.index[token]))
+        return math.log((doc_count + 1) / (term_doc_count + 1))
 
     def build(self, docs) -> None:
         for doc in docs:
