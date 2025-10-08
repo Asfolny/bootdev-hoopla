@@ -10,6 +10,11 @@ def main() -> None:
     subparsers = parser.add_subparsers(dest="command", help="Available commands")
 
     subparsers.add_parser("build", help="Build inverted index")
+
+    tf_parser = subparsers.add_parser("tf", help="Find term frequency by document id")
+    tf_parser.add_argument("doc_id", help="Document ID, must be integer")
+    tf_parser.add_argument("term", help="The term to look for")
+
     search_parser = subparsers.add_parser("search", help="Search movies using BM25")
     search_parser.add_argument("query", type=str, help="Search query")
 
@@ -26,6 +31,11 @@ def main() -> None:
             index = InvertedIndex()
             index.build(load_data()['movies'])
             index.save()
+        case "tf":
+            index = InvertedIndex()
+            index.load()
+            tf = index.get_tf(int(args.doc_id), args.term)
+            print(f"{args.term} in {args.doc_id} was found {tf} time(s)")
         case _:
             parser.print_help()
 
