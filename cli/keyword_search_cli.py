@@ -25,7 +25,6 @@ def main() -> None:
             index = InvertedIndex()
             index.build(load_data()['movies'])
             index.save()
-            print(f"First document for token 'merida' = {index.get_documents('merida')[0]}")
         case _:
             parser.print_help()
 
