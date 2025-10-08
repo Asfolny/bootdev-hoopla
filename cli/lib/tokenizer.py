@@ -8,7 +8,7 @@ def tokenize(text: str) -> list[str]:
     text = filter_stopwords(text)
     text = words_stem(text)
     return text
-    
+
 def filter_stopwords(to_be_stripped: list[str]) -> list[str]:
     stopwords_path = Path(__file__).parent.parent.parent / 'data/stopwords.txt'
     with open(stopwords_path) as stopwords_file:
