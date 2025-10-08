@@ -81,7 +81,7 @@ class InvertedIndex():
 
         with open(cache_dir / 'term_frequencies.pkl', 'wb') as freq_file:
             pickle.dump(self.term_frequencies, freq_file)
-        
+
         with open(cache_dir / 'doc_lengths.pkl', 'wb') as freq_file:
             pickle.dump(self.doc_lengths, freq_file)
 
@@ -96,6 +96,6 @@ class InvertedIndex():
 
         with open(cache_dir / 'term_frequencies.pkl', 'rb') as freq_file:
             self.term_frequencies = pickle.load(freq_file)
-        
+
         with open(cache_dir / 'doc_lengths.pkl', 'rb') as freq_file:
             self.doc_lengths = pickle.load(freq_file)
