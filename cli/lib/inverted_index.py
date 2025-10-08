@@ -32,6 +32,14 @@ class InvertedIndex():
         term_doc_count = len(set(self.index[token]))
         return math.log((doc_count + 1) / (term_doc_count + 1))
 
+    def get_tf_idf(self, doc_id: int, term: str) -> float:
+        idf = index.get_idf(term)
+        tf = index.get_tf(doc_id, term)
+        return idf * tf
+
+    def get_bm25_idf(self, term: str) -> float:
+        pass
+
     def build(self, docs) -> None:
         for doc in docs:
             doc_id = doc['id']

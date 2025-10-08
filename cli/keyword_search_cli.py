@@ -51,9 +51,7 @@ def main() -> None:
 
         case "tfidf":
             index.load()
-            idf = index.get_idf(args.term)
-            tf = index.get_tf(int(args.doc_id), args.term)
-            tf_idf = tf * idf
+            tf_idf = index.tf_idf(int(args.doc_id), args.term)
             print(f"TF-IDF score of '{args.term}' in document '{args.doc_id}': {tf_idf:.2f}")
         case _:
             parser.print_help()
