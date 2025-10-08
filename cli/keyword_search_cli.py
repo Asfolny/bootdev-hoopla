@@ -37,9 +37,9 @@ def keyword_search(data: dict[str, str], query):
 
 def keyword_search_compare(query: str, name: str) -> bool:
     punctrans = str.maketrans('', '', punctuation)
-    query = query.lower().translate(punctrans)
-    name = name.lower().translate(punctrans)
-    return query in name
+    query_tokens = query.lower().translate(punctrans).split()
+    name_tokens = name.lower().translate(punctrans).split()
+    return len(list(set(query_tokens) & set(name_tokens))) > 0
 
 
 if __name__ == "__main__":
