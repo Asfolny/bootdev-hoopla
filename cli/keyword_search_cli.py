@@ -1,5 +1,7 @@
 #!/usr/bin/env python3
 import argparse
+import json
+from pathlib import Path
 
 def main() -> None:
     parser = argparse.ArgumentParser(description="Keyword Search CLI")
@@ -12,10 +14,22 @@ def main() -> None:
 
     match args.command:
         case "search":
-            print(f"Searching for: {args.query}")
+            data = load_data()
+            matches = keyword_search(data, args.query)
+            for i in range(len(matches)):
+                print(f"{i+1}. {matches[i]['title']}")
         case _:
             parser.print_help()
 
+def load_data() -> dict[str, str]:
+    data_path = Path(__file__).parent.parent / 'data/movies.json'
+    with open(data_path) as data_file:
+        data = json.load(data_file)
+    return data
+
+def keyword_search(data: dict[str, str], query):
+    finds = [movie for movie in data['movies'] if query in movie['title']]
+    return finds[:5]
 
 if __name__ == "__main__":
     main()
