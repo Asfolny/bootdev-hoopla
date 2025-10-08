@@ -28,7 +28,7 @@ def load_data() -> dict[str, str]:
     return data
 
 def keyword_search(data: dict[str, str], query):
-    finds = [movie for movie in data['movies'] if query in movie['title']]
+    finds = [movie for movie in data['movies'] if query.lower() in movie['title'].lower()]
     return finds[:5]
 
 if __name__ == "__main__":
