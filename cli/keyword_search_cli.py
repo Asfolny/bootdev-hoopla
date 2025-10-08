@@ -19,20 +19,20 @@ def main() -> None:
     search_parser.add_argument("query", type=str, help="Search query")
 
     args = parser.parse_args()
+    index = InvertedIndex()
 
     match args.command:
         case "search":
-            index = InvertedIndex()
             index.load()
             matches = keyword_search(index, args.query)
             for doc_id in matches:
                 print(f"{doc_id}. {index.docmap[doc_id]['title']}")
+
         case "build":
-            index = InvertedIndex()
             index.build(load_data()['movies'])
             index.save()
+
         case "tf":
-            index = InvertedIndex()
             index.load()
             tf = index.get_tf(int(args.doc_id), args.term)
             print(f"{args.term} in {args.doc_id} was found {tf} time(s)")
