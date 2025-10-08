@@ -3,11 +3,13 @@ import argparse
 import json
 from pathlib import Path
 from lib.tokenizer import tokenize
+from lib.inverted_index import InvertedIndex
 
 def main() -> None:
     parser = argparse.ArgumentParser(description="Keyword Search CLI")
     subparsers = parser.add_subparsers(dest="command", help="Available commands")
 
+    subparsers.add_parser("build", help="Build inverted index")
     search_parser = subparsers.add_parser("search", help="Search movies using BM25")
     search_parser.add_argument("query", type=str, help="Search query")
 
@@ -19,6 +21,11 @@ def main() -> None:
             matches = keyword_search(data, args.query)
             for i in range(len(matches)):
                 print(f"{i+1}. {matches[i]['title']}")
+        case "build":
+            index = InvertedIndex()
+            index.build(load_data()['movies'])
+            index.save()
+            print(f"First document for token 'merida' = {index.get_documents('merida')[0]}")
         case _:
             parser.print_help()
 
