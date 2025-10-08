@@ -75,7 +75,7 @@ def main() -> None:
             index.load()
             bm25tf = index.get_bm25_tf(int(args.doc_id), args.term, args.k1, args.b)
             print(f"BM25 TF score of '{args.term}' in document '{args.doc_id}': {bm25tf:.2f}")
-        
+
         case "bm25search":
             index.load()
             print("Searching for:", args.query)
