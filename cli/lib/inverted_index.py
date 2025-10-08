@@ -1,27 +1,24 @@
-from .tokenizer import tokenize
+import math
 import pickle
 from pathlib import Path
-from collections import Counter
+from collections import Counter, defaultdict
+from .tokenizer import tokenize
 
 class InvertedIndex():
     def __init__(self):
-        self.index: dict[str, list[int]] = dict()
-        self.docmap: dict[int, str] = dict()
-        self.term_frequencies: dict[int, Counter[str]] = dict()
+        self.index = defaultdict(set)
+        self.docmap: dict[str, str] = dict()
+        self.term_frequencies = defaultdict(Counter)
 
     def __add_document(self, doc_id: int, text: str) -> None:
         tokens = tokenize(text)
-        for token in tokens:
-            index = self.index.get(token, [])
-            index.append(doc_id)
-            self.index[token] = index
-
-            counter = self.term_frequencies.get(doc_id, Counter())
-            counter[token] = counter.get(token, 1)
-            self.term_frequencies[doc_id] = counter
+        for token in set(tokens):
+            self.index[token].add(doc_id)
+        self.term_frequencies[doc_id].update(tokens)
 
     def get_documents(self, term: str) -> list[int]:
-        docs = self.index.get(term, [])
+        token = tokenize(term)[0]
+        docs = self.index.get(token, set())
         docs.sort()
         return docs
 
@@ -29,9 +26,8 @@ class InvertedIndex():
         return self.term_frequencies.get(doc_id, Counter())[term]
 
     def build(self, docs) -> None:
-        doc_id = 0
         for doc in docs:
-            doc_id += 1
+            doc_id = doc['id']
             self.docmap[doc_id] = doc
             self.__add_document(doc_id, f"{doc['title']} {doc['description']}")
 
