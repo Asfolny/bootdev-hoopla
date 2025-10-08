@@ -29,12 +29,18 @@ def load_data() -> dict[str, str]:
     return data
 
 def keyword_search(data: dict[str, str], query):
-    punctrans = str.maketrans('', '', punctuation)
     finds = [
         movie for movie in data['movies'] 
-        if query.lower().translate(punctrans) in movie['title'].lower().translate(punctrans)
+        if keyword_search_compare(query, movie['title'])
     ]
     return finds[:5]
+
+def keyword_search_compare(query: str, name: str) -> bool:
+    punctrans = str.maketrans('', '', punctuation)
+    query = query.lower().translate(punctrans)
+    name = name.lower().translate(punctrans)
+    return query in name
+
 
 if __name__ == "__main__":
     main()
