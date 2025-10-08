@@ -49,7 +49,7 @@ def filter_stopwords(to_be_stripped: list[str]) -> str:
     stopwords_path = Path(__file__).parent.parent / 'data/stopwords.txt'
     with open(stopwords_path) as stopwords_file:
         stopwords = stopwords_file.read().splitlines()
-    return list(set(to_be_stripped) - set(stopwords))
+    return [word for word in to_be_stripped if word not in stopwords]
 
 if __name__ == "__main__":
     main()
