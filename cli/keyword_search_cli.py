@@ -45,7 +45,7 @@ def keyword_search_compare(query: str, name: str) -> bool:
             return True
     return False
 
-def filter_stopwords(to_be_stripped: list[str]) -> str:
+def filter_stopwords(to_be_stripped: list[str]) -> list[str]:
     stopwords_path = Path(__file__).parent.parent / 'data/stopwords.txt'
     with open(stopwords_path) as stopwords_file:
         stopwords = stopwords_file.read().splitlines()
