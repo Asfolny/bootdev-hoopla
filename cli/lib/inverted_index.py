@@ -38,7 +38,13 @@ class InvertedIndex():
         return idf * tf
 
     def get_bm25_idf(self, term: str) -> float:
-        pass
+        tokens = tokenize(term)
+        if len(tokens) != 1:
+            raise ValueError("Term must result in one token")
+        token = tokens[0]
+        numerator = (len(self.docmap) - len(self.index[token]) + .5)
+        denominator = (len(self.index[token]) + .5)
+        return math.log((numerator / denominator) + 1)
 
     def build(self, docs) -> None:
         for doc in docs:
