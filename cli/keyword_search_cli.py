@@ -37,10 +37,17 @@ def keyword_search(data: dict[str, str], query):
 
 def keyword_search_compare(query: str, name: str) -> bool:
     punctrans = str.maketrans('', '', punctuation)
-    query_tokens = query.lower().translate(punctrans).split()
-    name_tokens = name.lower().translate(punctrans).split()
     return len(list(set(query_tokens) & set(name_tokens))) > 0
 
+    query_tokens = filter_stopwords(query.lower().translate(punctrans).split())
+    name_tokens = filter_stopwords(name.lower().translate(punctrans).split())
+    
+
+def filter_stopwords(to_be_stripped: list[str]) -> str:
+    stopwords_path = Path(__file__).parent.parent / 'data/stopwords.txt'
+    with open(stopwords_path) as stopwords_file:
+        stopwords = stopwords_file.read().splitlines()
+    return list(set(to_be_stripped) - set(stopwords))
 
 if __name__ == "__main__":
     main()
