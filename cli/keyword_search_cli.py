@@ -34,6 +34,9 @@ def main() -> None:
     search_parser = subparsers.add_parser("search", help="Search movies using BM25")
     search_parser.add_argument("query", type=str, help="Search query")
 
+    bm25search_parser = subparsers.add_parser("bm25search", help="Search movies using full BM25 scoring")
+    bm25search_parser.add_argument("query", type=str, help="Search query")
+
     args = parser.parse_args()
     index = InvertedIndex()
 
@@ -72,6 +75,13 @@ def main() -> None:
             index.load()
             bm25tf = index.get_bm25_tf(int(args.doc_id), args.term, args.k1, args.b)
             print(f"BM25 TF score of '{args.term}' in document '{args.doc_id}': {bm25tf:.2f}")
+        
+        case "bm25search":
+            index.load()
+            print("Searching for:", args.query)
+            results = index.bm25_search(args.query)
+            for i, res in enumerate(results, 1):
+                print(f"{i}. ({res['id']}) {res['title']} - Score: {res['score']:.2f}")
 
         case _:
             parser.print_help()
