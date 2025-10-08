@@ -2,6 +2,7 @@
 import argparse
 import json
 from pathlib import Path
+from string import punctuation
 
 def main() -> None:
     parser = argparse.ArgumentParser(description="Keyword Search CLI")
@@ -28,7 +29,11 @@ def load_data() -> dict[str, str]:
     return data
 
 def keyword_search(data: dict[str, str], query):
-    finds = [movie for movie in data['movies'] if query.lower() in movie['title'].lower()]
+    punctrans = str.maketrans('', '', punctuation)
+    finds = [
+        movie for movie in data['movies'] 
+        if query.lower().translate(punctrans) in movie['title'].lower().translate(punctrans)
+    ]
     return finds[:5]
 
 if __name__ == "__main__":
