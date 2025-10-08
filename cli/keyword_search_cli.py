@@ -41,9 +41,10 @@ def keyword_search_compare(query: str, name: str) -> bool:
     query_tokens = words_stem(filter_stopwords(query.lower().translate(punctrans).split()))
     name_tokens = words_stem(filter_stopwords(name.lower().translate(punctrans).split()))
     
-    for i in range(min(len(query_tokens), len(name_tokens))):
-        if query_tokens[i] in name_tokens[i]:
-            return True
+    for query_token in query_tokens:
+        for name_token in name_tokens:
+            if query_token in name_token:
+                return True
     return False
 
 def filter_stopwords(to_be_stripped: list[str]) -> list[str]:
