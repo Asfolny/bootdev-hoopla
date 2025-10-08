@@ -3,7 +3,7 @@ import argparse
 import json
 from pathlib import Path
 from lib.tokenizer import tokenize
-from lib.inverted_index import InvertedIndex
+from lib.inverted_index import InvertedIndex, BM25_K1, BM25_B
 
 def main() -> None:
     parser = argparse.ArgumentParser(description="Keyword Search CLI")
@@ -20,6 +20,12 @@ def main() -> None:
 
     bm25idf_parser = subparsers.add_parser("bm25idf", help="Calculate the IDF value for term using BM25")
     bm25idf_parser.add_argument("term", help="The term to look for")
+
+    bm25tf_parser = subparsers.add_parser("bm25tf", help="Calculate the TF value for term using BM25 improvemnts")
+    bm25tf_parser.add_argument("doc_id", help="Document ID, must be integer")
+    bm25tf_parser.add_argument("term", help="The term to look for")
+    bm25tf_parser.add_argument("k1", type=float, nargs="?", default=BM25_K1, help="K1 BM25 modifier")
+    bm25tf_parser.add_argument("b", type=float, nargs="?", default=BM25_B, help="BM25 length normalization modifier")
 
     tfidf_parser = subparsers.add_parser("tfidf", help="Find TF-IDF value for document and term")
     tfidf_parser.add_argument("doc_id", help="Document ID, must be integer")
@@ -61,6 +67,11 @@ def main() -> None:
             index.load()
             bm25idf = index.get_bm25_idf(args.term)
             print(f"BM25 IDF score of '{args.term}': {bm25idf:.2f}")
+
+        case "bm25tf":
+            index.load()
+            bm25tf = index.get_bm25_tf(int(args.doc_id), args.term, args.k1, args.b)
+            print(f"BM25 TF score of '{args.term}' in document '{args.doc_id}': {bm25tf:.2f}")
 
         case _:
             parser.print_help()

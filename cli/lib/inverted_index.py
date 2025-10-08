@@ -4,17 +4,27 @@ from pathlib import Path
 from collections import Counter, defaultdict
 from .tokenizer import tokenize
 
+BM25_K1 = 1.5
+BM25_B = 0.75
+
 class InvertedIndex():
     def __init__(self):
         self.index = defaultdict(set)
         self.docmap: dict[str, str] = dict()
         self.term_frequencies = defaultdict(Counter)
+        self.doc_lengths = {}
 
     def __add_document(self, doc_id: int, text: str) -> None:
         tokens = tokenize(text)
         for token in set(tokens):
             self.index[token].add(doc_id)
         self.term_frequencies[doc_id].update(tokens)
+        self.doc_lengths[doc_id] = len(tokens)
+
+    def __get_avg_doc_length(self) -> float:
+        if len(self.doc_lengths) < 1:
+            return 0.0
+        return sum([length for length in self.doc_lengths.values()]) / len(self.doc_lengths)
 
     def get_documents(self, term: str) -> list[int]:
         token = tokenize(term)[0]
@@ -36,6 +46,12 @@ class InvertedIndex():
         idf = index.get_idf(term)
         tf = index.get_tf(doc_id, term)
         return idf * tf
+
+    def get_bm25_tf(self, doc_id: int, term: str, k1: float = BM25_K1, b: float = BM25_B) -> float:
+        length_norm = 1 - b + b * (self.doc_lengths[doc_id] / self.__get_avg_doc_length())
+        raw_tf = self.get_tf(doc_id, term)
+        bm25_tf = (raw_tf * (k1 + 1) / (raw_tf + k1 * length_norm))
+        return bm25_tf
 
     def get_bm25_idf(self, term: str) -> float:
         tokens = tokenize(term)
@@ -65,6 +81,9 @@ class InvertedIndex():
 
         with open(cache_dir / 'term_frequencies.pkl', 'wb') as freq_file:
             pickle.dump(self.term_frequencies, freq_file)
+        
+        with open(cache_dir / 'doc_lengths.pkl', 'wb') as freq_file:
+            pickle.dump(self.doc_lengths, freq_file)
 
     def load(self) -> None:
         cache_dir = Path(__file__).parent.parent.parent / 'cache' 
@@ -77,3 +96,6 @@ class InvertedIndex():
 
         with open(cache_dir / 'term_frequencies.pkl', 'rb') as freq_file:
             self.term_frequencies = pickle.load(freq_file)
+        
+        with open(cache_dir / 'doc_lengths.pkl', 'rb') as freq_file:
+            self.doc_lengths = pickle.load(freq_file)
