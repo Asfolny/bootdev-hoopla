@@ -39,6 +39,12 @@ def main() -> None:
         case _:
             parser.print_help()
 
+def load_data() -> dict[str, str]:
+    data_path = Path(__file__).parent.parent / 'data/movies.json'
+    with open(data_path) as data_file:
+        data = json.load(data_file)
+    return data
+
 def keyword_search(index: InvertedIndex, query: str):
     res = []
 
