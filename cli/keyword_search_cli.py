@@ -28,7 +28,7 @@ def load_data() -> dict[str, str]:
         data = json.load(data_file)
     return data
 
-def keyword_search(data: dict[str, str], query):
+def keyword_search(data: dict[str, str], query: str):
     finds = [
         movie for movie in data['movies'] 
         if keyword_search_compare(query, movie['title'])
