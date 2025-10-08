@@ -18,6 +18,9 @@ def main() -> None:
     idf_parser = subparsers.add_parser("idf", help="Calculate the IDF value for term")
     idf_parser.add_argument("term", help="The term to look for")
 
+    bm25idf_parser = subparsers.add_parser("bm25idf", help="Calculate the IDF value for term using BM25")
+    bm25idf_parser.add_argument("term", help="The term to look for")
+
     tfidf_parser = subparsers.add_parser("tfidf", help="Find TF-IDF value for document and term")
     tfidf_parser.add_argument("doc_id", help="Document ID, must be integer")
     tfidf_parser.add_argument("term", help="The term to look for")
@@ -53,6 +56,12 @@ def main() -> None:
             index.load()
             tf_idf = index.tf_idf(int(args.doc_id), args.term)
             print(f"TF-IDF score of '{args.term}' in document '{args.doc_id}': {tf_idf:.2f}")
+
+        case "bm25idf":
+            index.load()
+            bm25idf = index.get_bm25_idf(args.term)
+            print(f"BM25 IDF score of '{args.term}': {bm25idf:.2f}")
+
         case _:
             parser.print_help()
 
