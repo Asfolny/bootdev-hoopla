@@ -36,3 +36,12 @@ class InvertedIndex():
 
         with open(cache_dir / 'docmap.pkl', 'wb') as docmap_file:
             pickle.dump(self.docmap, docmap_file)
+
+    def load(self) -> None:
+        cache_dir = Path(__file__).parent.parent.parent / 'cache' 
+
+        with open(cache_dir / 'index.pkl', 'rb') as index_file:
+            self.index = pickle.load(index_file)
+
+        with open(cache_dir / 'docmap.pkl', 'rb') as docmap_file:
+            self.docmap = pickle.load(docmap_file)
